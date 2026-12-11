@@ -4768,6 +4768,13 @@
           const A4_WIDTH_PX = (210 * 96) / 25.4;
           const A4_HEIGHT_PX = (297 * 96) / 25.4;
       
+          /* ============================================================
+           * 印章开关（只改这一行即可）
+           *   SEAL_ENABLED = true   -> 显示印章
+           *   SEAL_ENABLED = false  -> 隐藏印章（预览、打印、导出 PDF 都不出现）
+           * ============================================================ */
+          const SEAL_ENABLED = false;
+      
           const textBindings = {
             vehicleType: document.getElementById("vehicleType"),
             plateNumber: document.getElementById("plateNumber"),
@@ -5105,7 +5112,7 @@
             renderRequestType(current.requestType);
             renderBankSignLabel(current.bankSignLabel);
       
-            /*setImage(bankSeal, current.sealPath);*/
+            setImage(bankSeal, SEAL_ENABLED ? current.sealPath : "");
             setImage(ownerSignature, current.signaturePath);
             setImage(agentSignature, current.signaturePath);
             ownerSignatureEmpty.hidden = Boolean(current.signaturePath);
@@ -5188,9 +5195,6 @@
         </script>
       </body>
       </html>
-
-
-      
     </template>
     <template id="tpl-compress">
       <!doctype html>
