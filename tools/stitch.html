@@ -1,0 +1,1157 @@
+<!DOCTYPE html>
+      <html lang="zh-CN">
+      <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>图片拼接工具 - Mr.Chen</title>
+        <style>
+          :root {
+            --bg: #08101d;
+            --bg-deep: #050912;
+            --card: rgba(13, 20, 34, 0.86);
+            --card-strong: rgba(17, 26, 43, 0.96);
+            --panel-soft: rgba(255, 255, 255, 0.04);
+            --text: #edf4ff;
+            --muted: #a5b6d3;
+            --accent: #7dd3fc;
+            --accent-strong: #a78bfa;
+            --primary: #75c7ff;
+            --primary-deep: #8b7cff;
+            --border: rgba(231, 238, 252, 0.12);
+            --border-strong: rgba(231, 238, 252, 0.2);
+            --danger: #fb7185;
+            --success: #4ade80;
+            --shadow: 0 24px 80px rgba(2, 8, 23, 0.46);
+            --soft-shadow: 0 12px 30px rgba(8, 15, 28, 0.24);
+            --input-bg: rgba(6, 10, 19, 0.42);
+          }
+          * { box-sizing: border-box; }
+          html, body { min-height: 100%; }
+          body {
+            margin: 0;
+            font-family: "Microsoft YaHei", "PingFang SC", "Segoe UI", sans-serif;
+            color: var(--text);
+            background:
+              radial-gradient(1200px 800px at 12% 0%, rgba(125, 211, 252, 0.22), transparent 56%),
+              radial-gradient(1000px 760px at 85% 10%, rgba(167, 139, 250, 0.18), transparent 55%),
+              radial-gradient(980px 620px at 50% 110%, rgba(251, 113, 133, 0.11), transparent 58%),
+              linear-gradient(180deg, var(--bg-deep), var(--bg) 60%, #04070d);
+            text-wrap: pretty;
+          }
+          header {
+            max-width: 1880px;
+            margin: 0 auto;
+            padding: 26px 20px 10px;
+            display: flex;
+            align-items: end;
+            justify-content: space-between;
+            gap: 16px;
+            flex-wrap: wrap;
+          }
+          header h1 {
+            margin: 0;
+            font-size: clamp(28px, 3vw, 36px);
+            line-height: 1.08;
+            letter-spacing: 0.02em;
+          }
+          header p {
+            margin: 6px 0 0;
+            color: var(--muted);
+            font-size: 13px;
+            max-width: 860px;
+          }
+          .header-badge {
+            padding: 9px 14px;
+            border-radius: 999px;
+            border: 1px solid var(--border);
+            background: rgba(7, 13, 24, 0.55);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+            color: var(--muted);
+            font-size: 12px;
+            white-space: nowrap;
+          }
+      
+          .container { max-width: 1880px; margin: 0 auto; padding: 10px 20px 24px; }
+          .grid { display: grid; grid-template-columns: 1fr; gap: 18px; }
+          @media (min-width: 920px) { .grid { grid-template-columns: minmax(520px, 0.82fr) minmax(620px, 1.18fr); } }
+          .column { display: flex; flex-direction: column; gap: 18px; }
+      
+          .card {
+            position: relative;
+            overflow: hidden;
+            background:
+              linear-gradient(180deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.02)),
+              linear-gradient(180deg, rgba(15, 22, 35, 0.92), rgba(8, 12, 21, 0.92));
+            border: 1px solid var(--border);
+            border-radius: 22px;
+            box-shadow: var(--shadow);
+            backdrop-filter: blur(18px);
+          }
+          .card::before {
+            content: "";
+            position: absolute;
+            inset: 0 0 auto;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.16), transparent);
+            pointer-events: none;
+          }
+          .card h2 {
+            font-size: 15px;
+            margin: 0;
+            padding: 16px 18px 0;
+            letter-spacing: 0.04em;
+          }
+          .card .content { padding: 16px 18px 18px; }
+      
+          .uploader {
+            border: 1px dashed var(--border-strong);
+            border-radius: 16px;
+            padding: 12px;
+            background: linear-gradient(180deg, rgba(255,255,255,0.04), rgba(255,255,255,0.02));
+          }
+          .file-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+      .file-row input[type="file"] { flex: 1; font-size: 14px; color: var(--muted); }
+      .file-row input[type="file"]::file-selector-button,
+      .file-row input[type="file"]::-webkit-file-upload-button {
+        appearance: none;
+        border: 1px solid rgba(231, 238, 252, 0.18);
+        background:
+          linear-gradient(180deg, rgba(255,255,255,.1), rgba(255,255,255,.04)),
+          radial-gradient(700px 160px at 20% 0%, rgba(125,211,252,.18), transparent 68%),
+          radial-gradient(700px 160px at 80% 0%, rgba(167,139,250,.18), transparent 68%);
+        color: var(--text);
+        padding: 10px 18px;
+        border-radius: 12px;
+        cursor: pointer;
+        font-size: 14px;
+        font-weight: 600;
+        transition: all .18s ease;
+        box-shadow: 0 10px 24px rgba(10, 18, 34, 0.18);
+      }
+      .file-row input[type="file"]::file-selector-button:hover,
+      .file-row input[type="file"]::-webkit-file-upload-button:hover {
+        border-color: rgba(231,238,252,.28);
+        box-shadow: 0 16px 28px rgba(10,18,34,0.24);
+        transform: translateY(-1px);
+      }
+          .hint { font-size: 12px; color: var(--muted); }
+      
+          .canvas-wrap {
+            position: relative;
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            overflow: hidden;
+            background:
+              linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.015)),
+              rgba(4, 8, 16, 0.8);
+            box-shadow: inset 0 1px 0 rgba(255,255,255,.05), var(--soft-shadow);
+          }
+          .canvas-wrap canvas {
+            display: block;
+            width: auto;
+            height: auto;
+            max-width: 100%;
+            max-height: 100%;
+            border-radius: 14px;
+            box-shadow: 0 12px 28px rgba(3, 8, 18, 0.34);
+          }
+          #editor1 .canvas-wrap,
+          #editor2 .canvas-wrap {
+            max-width: 430px;
+            margin-left: auto;
+            margin-right: auto;
+          }
+          #editor1 .canvas-wrap,
+          #editor2 .canvas-wrap {
+            background:
+              linear-gradient(180deg, rgba(255,255,255,0.025), rgba(255,255,255,0.01)),
+              rgba(7, 12, 22, 0.96);
+          }
+          .canvas-wrap.dragover {
+            border-color: rgba(125, 211, 252, 0.62);
+            box-shadow: inset 0 0 0 2px rgba(125,211,252,0.28), 0 0 0 1px rgba(125,211,252,0.12);
+            background: rgba(10, 19, 34, 0.95);
+          }
+          .overlay { position: absolute; left: 0; top: 0; right: 0; bottom: 0; pointer-events: none; display: flex; align-items: center; justify-content: center; }
+          .overlay.hidden { display: none; }
+          .overlay .hint-box {
+            text-align: center;
+            color: var(--muted);
+            font-size: 13px;
+            background: rgba(9, 14, 26, 0.84);
+            padding: 12px 16px;
+            border-radius: 14px;
+            border: 1px dashed rgba(231,238,252,.2);
+            box-shadow: 0 10px 24px rgba(2,8,18,.22);
+          }
+          .page-drag-overlay { position: fixed; z-index: 9999; left: 0; top: 0; right: 0; bottom: 0; display: flex; align-items: center; justify-content: center; pointer-events: none; background: rgba(6,13,24,0.68); backdrop-filter: blur(8px); }
+          .page-drag-overlay .hint-box { text-align: center; color: var(--accent); font-size: 16px; background: rgba(8,12,21,0.92); padding: 16px 20px; border-radius: 16px; border: 2px dashed rgba(125,211,252,.6); box-shadow: 0 10px 30px rgba(9,17,35,.36); }
+          .page-drag-overlay .hint-box small { display:block; color: var(--muted); margin-top: 6px; }
+          .page-drag-overlay.hidden { display: none; }
+          .controls {
+            display: grid;
+            grid-template-columns: 1fr auto;
+            align-items: center;
+            gap: 10px;
+            margin-top: 12px;
+            padding: 10px 12px;
+            border-radius: 16px;
+            border: 1px solid rgba(231,238,252,.08);
+            background: linear-gradient(180deg, rgba(255,255,255,.03), rgba(255,255,255,.015));
+          }
+          .controls label { font-size: 13px; color: var(--muted); }
+          .controls .inline { display: flex; align-items: center; gap: 8px; }
+          .btn {
+            appearance: none;
+            border: 1px solid rgba(231,238,252,.14);
+            background:
+              linear-gradient(180deg, rgba(255,255,255,.09), rgba(255,255,255,.03)),
+              radial-gradient(900px 180px at 20% 0%, rgba(125,211,252,.14), transparent 70%),
+              radial-gradient(900px 180px at 80% 0%, rgba(167,139,250,.12), transparent 70%);
+            color: var(--text);
+            padding: 10px 14px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all .18s ease;
+            box-shadow: 0 12px 24px rgba(6, 12, 23, 0.2);
+          }
+          .btn:hover { border-color: rgba(231,238,252,.24); box-shadow: 0 18px 28px rgba(6,12,23,0.24); transform: translateY(-1px); filter: brightness(1.03); }
+          .btn:active { transform: translateY(0); box-shadow: 0 10px 18px rgba(6,12,23,0.18); filter: brightness(.98); }
+          .btn:disabled { opacity: .5; cursor: not-allowed; transform: none; box-shadow: none; }
+          .btn:focus-visible { outline: 2px solid rgba(125,211,252,0.38); outline-offset: 2px; }
+          .btn-primary {
+            border-color: rgba(125,211,252,.38);
+            background:
+              linear-gradient(135deg, rgba(125,211,252,.96), rgba(167,139,250,.96));
+            color: #07111f;
+            box-shadow: 0 16px 34px rgba(110, 170, 255, 0.28);
+          }
+          .btn-primary:hover { filter: brightness(1.04); }
+          .btn-accent {
+            border-color: rgba(125,211,252,.25);
+            color: var(--accent);
+            background: linear-gradient(180deg, rgba(125,211,252,.14), rgba(125,211,252,.06));
+            box-shadow: none;
+          }
+          .btn-secondary {
+            background: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.03));
+            box-shadow: none;
+          }
+          .btn-danger { background: linear-gradient(180deg, rgba(251,113,133,.18), rgba(255,255,255,.03)); color: #ffd9df; border-color: rgba(251,113,133,.26); }
+      
+          .settings { display: grid; grid-template-columns: 1fr; gap: 12px; }
+          @media (min-width: 640px) { .settings { grid-template-columns: 1fr 1fr; } }
+          .row { display: flex; align-items: center; gap: 8px; }
+          .row input[type="text"] {
+            flex: 1;
+            padding: 12px 14px;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            font-size: 14px;
+            background: var(--input-bg);
+            color: var(--text);
+            box-shadow: inset 0 1px 0 rgba(255,255,255,.03);
+          }
+          .row input[type="text"]::placeholder { color: #7286a8; }
+          .row .note { font-size: 12px; color: var(--muted); }
+          .row label { color: var(--muted); font-size: 13px; white-space: nowrap; }
+      
+          .footer {
+            display: grid;
+            gap: 10px;
+            margin-top: 12px;
+            padding: 14px;
+            border-radius: 18px;
+            border: 1px solid rgba(231,238,252,.08);
+            background: linear-gradient(180deg, rgba(255,255,255,.035), rgba(255,255,255,.015));
+          }
+          .action-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+          .action-row .btn { min-width: 158px; justify-content: center; }
+          .msg {
+            font-size: 12px;
+            color: var(--muted);
+            padding: 8px 12px;
+            border-radius: 999px;
+            border: 1px solid rgba(231,238,252,.08);
+            background: rgba(6,10,18,.35);
+            width: fit-content;
+            max-width: 100%;
+          }
+          .msg.is-success { color: #bbf7d0; border-color: rgba(74,222,128,.2); background: rgba(23, 51, 37, 0.32); }
+          .msg.is-error { color: #ffd5db; border-color: rgba(251,113,133,.2); background: rgba(66, 21, 31, 0.34); }
+      
+          .preview-card { margin-top: 12px; display: flex; flex-direction: column; }
+          .preview-card h3 { margin: 0; padding: 12px 12px 0; font-size: 14px; color: var(--muted); }
+          .size-line {
+            font-size: 12px;
+            color: var(--muted);
+            padding: 0;
+          }
+          .preview-card .content { display: flex; flex-direction: column; height: 100%; }
+          .preview-card .canvas-wrap {
+            flex: 1;
+            min-height: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+          }
+          .preview-card .canvas-wrap canvas { max-width: 100%; max-height: 100%; }
+          .hero-note {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 12px;
+            padding: 14px 16px;
+            border-radius: 18px;
+            border: 1px solid rgba(231,238,252,.08);
+            background:
+              linear-gradient(180deg, rgba(255,255,255,.04), rgba(255,255,255,.015));
+          }
+          .hero-note strong {
+            display: block;
+            margin-bottom: 4px;
+            font-size: 14px;
+          }
+          .hero-note span {
+            display: block;
+            color: var(--muted);
+            font-size: 12px;
+          }
+          .stat-pill {
+            padding: 8px 12px;
+            border-radius: 999px;
+            background: rgba(125,211,252,.1);
+            color: #d8f2ff;
+            border: 1px solid rgba(125,211,252,.18);
+            font-size: 12px;
+            white-space: nowrap;
+          }
+          @media (max-width: 1120px) {
+            .controls { grid-template-columns: 1fr; }
+            .controls .inline { flex-wrap: wrap; }
+            .row { flex-direction: column; align-items: stretch; }
+            .row label { white-space: normal; }
+          }
+        </style>
+      </head>
+      <body>
+        <header>
+          <div>
+            <h1>图片拼接工具</h1>
+            <p>上传两张图片后可分别裁切、旋转，再生成白底 JPG。下载和复制都完美控制在 500KB 以内。</p>
+          </div>
+          <div class="header-badge">工作流：上传 → 裁切/旋转 → 复制或下载</div>
+        </header>
+      
+        <div class="container">
+          <div class="grid">
+            <div class="column" id="leftColumn">
+            <section class="card" id="editor1">
+              <h2>图片一</h2>
+              <div class="content">
+                <div class="uploader">
+                  <div class="file-row">
+                    <input type="file" id="file1" accept="image/*" />
+                    
+                  </div>
+                </div>
+                <div class="canvas-wrap" style="margin-top:6px;">
+                  <canvas id="canvas1" width="480" height="280"></canvas>
+                  <div class="overlay" id="overlay1">
+                    <div class="hint-box">
+                      <div><strong>拖拽图片到此处</strong></div>
+                      <div>或点击上方选择</div>
+                    </div>
+                  </div>
+                </div>
+                <div class="controls">
+                  <div class="inline">
+                    <label>旋转：当前 <span id="rotVal1">0°</span></label>
+      <button class="btn btn-accent" id="rotateLeft1">向左旋转90°</button>
+      <button class="btn btn-accent" id="rotateRight1">向右旋转90°</button>
+                  </div>
+                  <button class="btn" id="clearCrop1">清除裁切</button>
+                </div>
+                
+              </div>
+            </section>
+      
+            <section class="card" id="editor2">
+              <h2>图片二</h2>
+              <div class="content">
+                <div class="uploader">
+                  <div class="file-row">
+                    <input type="file" id="file2" accept="image/*" />
+                    
+                  </div>
+                </div>
+                <div class="canvas-wrap" style="margin-top:6px;">
+                  <canvas id="canvas2" width="480" height="280"></canvas>
+                  <div class="overlay" id="overlay2">
+                    <div class="hint-box">
+                      <div><strong>拖拽图片到此处</strong></div>
+                      <div>或点击上方选择</div>
+                    </div>
+                  </div>
+                </div>
+                <div class="controls">
+                  <div class="inline">
+                    <label>旋转：当前 <span id="rotVal2">0°</span></label>
+      <button class="btn btn-accent" id="rotateLeft2">向左旋转90°</button>
+      <button class="btn btn-accent" id="rotateRight2">向右旋转90°</button>
+                  </div>
+                  <button class="btn" id="clearCrop2">清除裁切</button>
+                </div>
+                
+              </div>
+            </section>
+            </div>
+      
+            <div class="column">
+              <section class="card preview-card" id="finalCard" style="margin-top:0;">
+                <div class="content">
+                  <div class="hero-note">
+                    <div>
+                      <strong>拼接预览</strong>
+                      <span>默认导出 JPG；复制时会根据浏览器兼容性自动压缩体积到 500KB 以内，以提高复制成功率。</span>
+                    </div>
+                    <div class="stat-pill">导出上限：500KB</div>
+                  </div>
+                  <div class="settings">
+                    <div class="row">
+                      <label for="filename">图片存储名称：</label>
+                      <input type="text" id="filename" placeholder="拼接图" value="客户姓名 - " />
+                    </div>
+                  </div>
+                  <div class="canvas-wrap" style="margin-top:6px;">
+                  <canvas id="finalCanvas" width="800" height="600"></canvas>
+                  </div>
+                  <div class="footer">
+                    <div class="action-row">
+                      <button class="btn btn-primary" id="downloadBtn" disabled>下载 JPG（≤350KB）</button>
+                      <button class="btn btn-secondary" id="copyBtn" disabled>复制图片</button>
+                    </div>
+                    <span class="msg" id="statusMsg">请先上传两张图片并进行裁切/旋转设置。</span>
+                    <div class="size-line" id="sizeLine">当前估算大小：--</div>
+                  </div>
+                </div>
+              </section>
+            </div>
+          </div>
+        </div>
+      
+        <div id="pageDragOverlay" class="page-drag-overlay hidden">
+          <div class="hint-box">
+            <div><strong>拖拽图片到页面</strong></div>
+            <small>请将图片拖拽到“图片一”或“图片二”的预览区</small>
+          </div>
+        </div>
+      
+        <script>
+          // 配置
+          const MAX_BYTES = 350 * 1024;
+          const MARGIN_LR = 40; 
+          const MARGIN_TB = 40; 
+          const GAP_VB = 20;    
+      
+          function syncRightHeight(){
+            const left = document.getElementById('leftColumn');
+            const right = document.getElementById('finalCard');
+            if (!left || !right) return;
+            const h = Math.round(left.getBoundingClientRect().height);
+            right.style.height = h + 'px';
+          }
+          window.addEventListener('load', syncRightHeight);
+          window.addEventListener('resize', syncRightHeight);
+      
+          function dataUrlSizeBytes(dataUrl) {
+            try {
+              const base64 = dataUrl.split(',')[1] || '';
+              return Math.ceil(base64.length * 0.75); 
+            } catch (e) { return Infinity; }
+          }
+          function clamp(v, min, max){ return Math.max(min, Math.min(max, v)); }
+      
+          function createEditor(cfg) {
+            const fileInput = document.getElementById(cfg.fileId);
+            const canvas = document.getElementById(cfg.canvasId);
+            const ctx = canvas.getContext('2d');
+            const dropZone = canvas.parentElement; 
+            const overlay = document.getElementById(cfg.overlayId);
+            const rotateVal = document.getElementById(cfg.rotateValId);
+            const rotateLeftBtn = document.getElementById(cfg.rotateLeftId);
+            const rotateRightBtn = document.getElementById(cfg.rotateRightId);
+            const clearCropBtn = document.getElementById(cfg.clearCropId);
+      
+            const state = {
+              img: null,
+              loaded: false,
+              angle: 0,
+              crop: null, 
+              draw: { scale: 1, offsetX: 0, offsetY: 0, centerX: 0, centerY: 0, angleRad: 0 }
+            };
+      
+            function loadFile(file){
+              if (!file) return;
+              const name = (file.name || '').toLowerCase();
+              const isImageViaType = !!file.type && file.type.startsWith('image/');
+              const isImageViaName = /\.(png|jpe?g|gif|bmp|webp|heic|heif|tif|tiff|jfif)$/i.test(name);
+              const url = URL.createObjectURL(file);
+              const img = new Image();
+              img.onload = () => {
+                state.img = img;
+                state.loaded = true;
+                state.crop = null;
+                state.angle = 0;
+                rotateVal.textContent = '0°';
+                drawPreview();
+                updateFinal();
+                if (overlay) overlay.classList.add('hidden');
+                URL.revokeObjectURL(url);
+              };
+              img.onerror = ()=>{ alert('图片加载失败，文件可能不是受支持的图片格式。'); URL.revokeObjectURL(url); };
+              img.src = url;
+            }
+      
+            function drawPreview() {
+              ctx.clearRect(0,0,canvas.width, canvas.height);
+              ctx.fillStyle = '#0b1220';
+              ctx.fillRect(0,0,canvas.width, canvas.height);
+              if (!state.loaded) return;
+              const iw = state.img.naturalWidth;
+              const ih = state.img.naturalHeight;
+              const cw = canvas.width, ch = canvas.height;
+              const ang = (state.angle||0) * Math.PI/180;
+              const rotW = (Math.abs(state.angle)%180===0) ? iw : ih;
+              const rotH = (Math.abs(state.angle)%180===0) ? ih : iw;
+              const scale = Math.min(cw/rotW, ch/rotH);
+              state.draw.scale = scale;
+              state.draw.centerX = cw/2;
+              state.draw.centerY = ch/2;
+              state.draw.angleRad = ang;
+              state.draw.offsetX = 0; 
+              state.draw.offsetY = 0;
+              ctx.save();
+              ctx.translate(state.draw.centerX, state.draw.centerY);
+              ctx.rotate(ang);
+              ctx.drawImage(state.img, -iw/2*scale, -ih/2*scale, iw*scale, ih*scale);
+              ctx.restore();
+      
+              if (state.crop) {
+                const ang = state.draw.angleRad;
+                const s = state.draw.scale;
+                const cx = state.draw.centerX;
+                const cy = state.draw.centerY;
+                const x0 = state.crop.x - iw/2;
+                const y0 = state.crop.y - ih/2;
+                const x1 = x0 + state.crop.w;
+                const y1 = y0 + state.crop.h;
+                const corners = [
+                  {x:x0, y:y0},
+                  {x:x1, y:y0},
+                  {x:x1, y:y1},
+                  {x:x0, y:y1}
+                ].map(p=>{
+                  const xr = p.x * Math.cos(ang) - p.y * Math.sin(ang);
+                  const yr = p.x * Math.sin(ang) + p.y * Math.cos(ang);
+                  return { x: cx + xr*s, y: cy + yr*s };
+                });
+                state.draw.cropCanvasCorners = corners;
+                ctx.save();
+                ctx.strokeStyle = '#3a7afe';
+                ctx.setLineDash([6,4]);
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.moveTo(corners[0].x, corners[0].y);
+                for (let i=1;i<corners.length;i++) ctx.lineTo(corners[i].x, corners[i].y);
+                ctx.closePath();
+                ctx.stroke();
+                ctx.fillStyle = 'rgba(58,122,254,0.15)';
+                ctx.fill();
+                ctx.restore();
+      
+                ctx.save();
+                ctx.fillStyle = '#3a7afe';
+                for (const c of corners) {
+                  ctx.beginPath();
+                  ctx.arc(c.x, c.y, 5, 0, Math.PI*2);
+                  ctx.fill();
+                }
+                ctx.restore();
+              }
+            }
+      
+            fileInput.addEventListener('change', (e)=>{
+              const file = e.target.files && e.target.files[0];
+              loadFile(file);
+            });
+      
+            ['dragenter','dragover'].forEach(evtName => {
+              dropZone.addEventListener(evtName, (e)=>{
+                e.preventDefault();
+                e.stopPropagation();
+                dropZone.classList.add('dragover');
+                if (e.dataTransfer) e.dataTransfer.dropEffect = 'copy';
+              });
+            });
+            dropZone.addEventListener('dragleave', (e)=>{
+              dropZone.classList.remove('dragover');
+            });
+            dropZone.addEventListener('drop', (e)=>{
+              e.preventDefault();
+              e.stopPropagation();
+              dropZone.classList.remove('dragover');
+              const dt = e.dataTransfer;
+              if (!dt) return;
+              let file = dt.files && dt.files[0];
+              if (!file && dt.items && dt.items.length) {
+                for (const it of dt.items) {
+                  if (it.kind === 'file') { file = it.getAsFile(); break; }
+                }
+              }
+              loadFile(file);
+            });
+      
+            ['dragenter','dragover'].forEach(evtName => {
+              canvas.addEventListener(evtName, (e)=>{
+                e.preventDefault();
+                e.stopPropagation();
+                dropZone.classList.add('dragover');
+                if (e.dataTransfer) e.dataTransfer.dropEffect = 'copy';
+              });
+            });
+            canvas.addEventListener('dragleave', (e)=>{
+              dropZone.classList.remove('dragover');
+            });
+            canvas.addEventListener('drop', (e)=>{
+              e.preventDefault();
+              e.stopPropagation();
+              dropZone.classList.remove('dragover');
+              const dt = e.dataTransfer;
+              if (!dt) return;
+              let file = dt.files && dt.files[0];
+              if (!file && dt.items && dt.items.length) {
+                for (const it of dt.items) {
+                  if (it.kind === 'file') { file = it.getAsFile(); break; }
+                }
+              }
+              loadFile(file);
+            });
+      
+            rotateLeftBtn.addEventListener('click', ()=>{
+              state.angle = ((state.angle - 90) % 360 + 360) % 360;
+              rotateVal.textContent = state.angle + '°';
+              drawPreview();
+              updateFinal();
+            });
+            rotateRightBtn.addEventListener('click', ()=>{
+              state.angle = (state.angle + 90) % 360;
+              rotateVal.textContent = state.angle + '°';
+              drawPreview();
+              updateFinal();
+            });
+      
+            clearCropBtn.addEventListener('click', ()=>{
+              state.crop = null;
+              drawPreview();
+              updateFinal();
+            });
+      
+            let selecting = false; let startX=0, startY=0; let curX=0, curY=0;
+            let draggingCrop = false; let resizingCropIdx = -1; let lastImgPos = null;
+            function toCanvasPos(evt){
+              const rect = canvas.getBoundingClientRect();
+              const clientX = (evt.touches ? evt.touches[0].clientX : evt.clientX);
+              const clientY = (evt.touches ? evt.touches[0].clientY : evt.clientY);
+              const xCss = clientX - rect.left;
+              const yCss = clientY - rect.top;
+              const scaleX = canvas.width / rect.width;
+              const scaleY = canvas.height / rect.height;
+              return {x: xCss * scaleX, y: yCss * scaleY};
+            }
+            function toImagePos(cx, cy){
+              const ang = state.draw.angleRad;
+              const s = state.draw.scale;
+              const cx0 = state.draw.centerX;
+              const cy0 = state.draw.centerY;
+              const dx = cx - cx0;
+              const dy = cy - cy0;
+              const ixr = dx * Math.cos(-ang) - dy * Math.sin(-ang);
+              const iyr = dx * Math.sin(-ang) + dy * Math.cos(-ang);
+              const ix = ixr / s + state.img.naturalWidth/2;
+              const iy = iyr / s + state.img.naturalHeight/2;
+              return { x: ix, y: iy };
+            }
+            function insideImage(cx, cy){
+              const p = toImagePos(cx, cy);
+              return p.x>=0 && p.y>=0 && p.x<=state.img.naturalWidth && p.y<=state.img.naturalHeight;
+            }
+      
+            function hitTestHandle(cx, cy){
+              const corners = state.draw.cropCanvasCorners || [];
+              let idx = -1; let best = 1e9;
+              for (let i=0;i<corners.length;i++){
+                const dx = cx - corners[i].x; const dy = cy - corners[i].y;
+                const d = Math.hypot(dx, dy);
+                if (d < best) { best = d; idx = i; }
+              }
+              return best <= 12 ? idx : -1;
+            }
+      
+            function pointInsideCrop(cx, cy){
+              const p = toImagePos(cx, cy);
+              if (!state.crop) return false;
+              const x0 = state.crop.x, y0 = state.crop.y;
+              const x1 = x0 + state.crop.w, y1 = y0 + state.crop.h;
+              return p.x>=x0 && p.x<=x1 && p.y>=y0 && p.y<=y1;
+            }
+      
+            function beginSelect(evt){
+              if(!state.loaded) return;
+              const pc = toCanvasPos(evt);
+              if (state.crop) {
+                const handle = hitTestHandle(pc.x, pc.y);
+                if (handle >= 0) { resizingCropIdx = handle; lastImgPos = toImagePos(pc.x, pc.y); evt.preventDefault(); return; }
+                if (pointInsideCrop(pc.x, pc.y)) { draggingCrop = true; lastImgPos = toImagePos(pc.x, pc.y); evt.preventDefault(); return; }
+              }
+              selecting = true; startX=pc.x; startY=pc.y; curX=pc.x; curY=pc.y; evt.preventDefault();
+            }
+            function moveSelect(evt){
+              if(!state.loaded) return;
+              const pc = toCanvasPos(evt);
+              if (resizingCropIdx >= 0 && state.crop) {
+                const imgP = toImagePos(pc.x, pc.y);
+                const iw = state.img.naturalWidth, ih = state.img.naturalHeight;
+                const c = state.crop;
+                const cornersImg = [
+                  {x:c.x, y:c.y},
+                  {x:c.x + c.w, y:c.y},
+                  {x:c.x + c.w, y:c.y + c.h},
+                  {x:c.x, y:c.y + c.h}
+                ];
+                const oppIndex = [2,3,0,1][resizingCropIdx];
+                const opp = cornersImg[oppIndex];
+                const rx = clamp(Math.min(imgP.x, opp.x), 0, iw);
+                const ry = clamp(Math.min(imgP.y, opp.y), 0, ih);
+                const rw = clamp(Math.abs(imgP.x - opp.x), 1, iw - rx);
+                const rh = clamp(Math.abs(imgP.y - opp.y), 1, ih - ry);
+                state.crop = { x: rx, y: ry, w: rw, h: rh };
+                drawPreview(); evt.preventDefault(); return;
+              }
+              if (draggingCrop && state.crop) {
+                const imgP = toImagePos(pc.x, pc.y);
+                const dx = imgP.x - lastImgPos.x; const dy = imgP.y - lastImgPos.y; lastImgPos = imgP;
+                const iw = state.img.naturalWidth, ih = state.img.naturalHeight;
+                const nx = clamp(state.crop.x + dx, 0, iw - state.crop.w);
+                const ny = clamp(state.crop.y + dy, 0, ih - state.crop.h);
+                state.crop.x = nx; state.crop.y = ny;
+                drawPreview(); evt.preventDefault(); return;
+              }
+              if (!selecting) return;
+              curX=pc.x; curY=pc.y; drawPreview(); const x=Math.min(startX,curX), y=Math.min(startY,curY), w=Math.abs(curX-startX), h=Math.abs(curY-startY); ctx.save(); ctx.setLineDash([6,4]); ctx.strokeStyle='#3a7afe'; ctx.lineWidth=2; ctx.strokeRect(x,y,w,h); ctx.fillStyle='rgba(58,122,254,0.12)'; ctx.fillRect(x,y,w,h); ctx.restore(); evt.preventDefault();
+            }
+            function endSelect(evt){
+              if(!state.loaded) return;
+              if (resizingCropIdx >= 0 || draggingCrop) { resizingCropIdx = -1; draggingCrop = false; updateFinal(); evt.preventDefault(); return; }
+              if (!selecting) return;
+              selecting=false; const x=Math.min(startX,curX), y=Math.min(startY,curY), w=Math.abs(curX-startX), h=Math.abs(curY-startY); 
+              const p1 = toImagePos(x,y); const p2 = toImagePos(x+w, y+h);
+              const rx = clamp(Math.min(p1.x,p2.x),0,state.img.naturalWidth);
+              const ry = clamp(Math.min(p1.y,p2.y),0,state.img.naturalHeight);
+              const rw = clamp(Math.abs(p2.x-p1.x),0,state.img.naturalWidth-rx);
+              const rh = clamp(Math.abs(p2.y-p1.y),0,state.img.naturalHeight-ry);
+              if (rw>10 && rh>10 && insideImage(x,y) && insideImage(x+w,y+h)) {
+                state.crop = { x: rx, y: ry, w: rw, h: rh };
+              }
+              drawPreview(); updateFinal(); evt.preventDefault(); }
+      
+            canvas.addEventListener('mousedown', beginSelect);
+            canvas.addEventListener('mousemove', moveSelect);
+            window.addEventListener('mouseup', endSelect);
+            canvas.addEventListener('touchstart', beginSelect, {passive:false});
+            canvas.addEventListener('touchmove', moveSelect, {passive:false});
+            canvas.addEventListener('touchend', endSelect);
+      
+            drawPreview();
+            if (overlay) overlay.classList.toggle('hidden', !!state.loaded);
+      
+            return { state, drawPreview };
+          }
+      
+          const ed1 = createEditor({ fileId:'file1', canvasId:'canvas1', overlayId:'overlay1', rotateValId:'rotVal1', rotateLeftId:'rotateLeft1', rotateRightId:'rotateRight1', clearCropId:'clearCrop1' });
+          const ed2 = createEditor({ fileId:'file2', canvasId:'canvas2', overlayId:'overlay2', rotateValId:'rotVal2', rotateLeftId:'rotateLeft2', rotateRightId:'rotateRight2', clearCropId:'clearCrop2' });
+      
+          const finalCanvas = document.getElementById('finalCanvas');
+          const fctx = finalCanvas.getContext('2d');
+          const downloadBtn = document.getElementById('downloadBtn');
+          const copyBtn = document.getElementById('copyBtn');
+          const statusMsg = document.getElementById('statusMsg');
+          const sizeLine = document.getElementById('sizeLine');
+          const filenameInput = document.getElementById('filename');
+      
+          function canvasToBlob(canvas, type, quality) {
+            return new Promise((resolve, reject) => {
+              try {
+                canvas.toBlob((blob) => {
+                  if (!blob) {
+                    reject(new Error('图片生成失败'));
+                    return;
+                  }
+                  resolve(blob);
+                }, type, quality);
+              } catch (error) {
+                reject(error);
+              }
+            });
+          }
+      
+          function cloneCanvas(source) {
+            const cloned = document.createElement('canvas');
+            cloned.width = source.width;
+            cloned.height = source.height;
+            const cctx = cloned.getContext('2d');
+            cctx.imageSmoothingQuality = 'high';
+            cctx.drawImage(source, 0, 0);
+            return cloned;
+          }
+      
+          function setStatus(message, tone) {
+            statusMsg.textContent = message;
+            statusMsg.classList.remove('is-success', 'is-error');
+            if (tone === 'success') statusMsg.classList.add('is-success');
+            if (tone === 'error') statusMsg.classList.add('is-error');
+          }
+      
+          function setExportButtonsEnabled(enabled) {
+            downloadBtn.disabled = !enabled;
+            copyBtn.disabled = !enabled;
+          }
+      
+          function setBusyState(button, busy, busyText, idleText) {
+            if (!button) return;
+            if (busy) {
+              button.dataset.idleText = idleText || button.textContent;
+              button.textContent = busyText;
+              button.disabled = true;
+            } else {
+              button.textContent = button.dataset.idleText || idleText || button.textContent;
+            }
+          }
+      
+          // 下载用的组件压缩函数 (输出 JPEG)
+          async function exportJpegUnderLimit() {
+            composeA4AndEstimate();
+            const workingCanvas = cloneCanvas(finalCanvas);
+            let quality = 0.92;
+            let blob = await canvasToBlob(workingCanvas, 'image/jpeg', quality);
+            let attempts = 0;
+            while (blob.size > MAX_BYTES && quality > 0.4 && attempts < 10) {
+              quality -= 0.08;
+              attempts++;
+              blob = await canvasToBlob(workingCanvas, 'image/jpeg', quality);
+            }
+            let shrinkSteps = 0;
+            while (blob.size > MAX_BYTES && shrinkSteps < 8) {
+              const scale = 0.88;
+              const sw = Math.max(200, Math.floor(workingCanvas.width * scale));
+              const sh = Math.max(200, Math.floor(workingCanvas.height * scale));
+              const next = document.createElement('canvas');
+              next.width = sw;
+              next.height = sh;
+              const nctx = next.getContext('2d');
+              nctx.imageSmoothingQuality = 'high';
+              nctx.drawImage(workingCanvas, 0, 0, sw, sh);
+              workingCanvas.width = sw;
+              workingCanvas.height = sh;
+              const wctx = workingCanvas.getContext('2d');
+              wctx.imageSmoothingQuality = 'high';
+              wctx.drawImage(next, 0, 0);
+              blob = await canvasToBlob(workingCanvas, 'image/jpeg', quality);
+              shrinkSteps++;
+            }
+            if (blob.size > MAX_BYTES) {
+              throw new Error('无法压缩到 500KB 以内，请尝试减小裁切范围。');
+            }
+            return { blob, quality, width: workingCanvas.width, height: workingCanvas.height, canvas: workingCanvas };
+          }
+      
+          // ====== 🔥【新增核心功能】复制专用的压限压缩算法 ======
+          async function compressForClipboard(mimetype) {
+            composeA4AndEstimate();
+            let workingCanvas = cloneCanvas(finalCanvas);
+            let blob;
+      
+            if (mimetype === 'image/jpeg') {
+              // 如果环境完美支持直接复制 JPEG，走 JPEG 质量 + 尺寸压缩双保险
+              let quality = 0.92;
+              blob = await canvasToBlob(workingCanvas, mimetype, quality);
+              
+              while (blob.size > MAX_BYTES && quality > 0.4) {
+                quality -= 0.08;
+                blob = await canvasToBlob(workingCanvas, mimetype, quality);
+              }
+              while (blob.size > MAX_BYTES) {
+                const scale = 0.85;
+                const sw = Math.max(200, Math.floor(workingCanvas.width * scale));
+                const sh = Math.max(200, Math.floor(workingCanvas.height * scale));
+                const next = document.createElement('canvas');
+                next.width = sw; next.height = sh;
+                const nctx = next.getContext('2d');
+                nctx.imageSmoothingQuality = 'high';
+                nctx.drawImage(workingCanvas, 0, 0, sw, sh);
+                workingCanvas = next;
+                blob = await canvasToBlob(workingCanvas, mimetype, quality);
+                if(sw <= 200) break;
+              }
+            } else {
+              // 如果是标准的 PNG 格式复制，因为 PNG 不受 quality 限制，必须通过循环降低高宽尺寸压限
+              blob = await canvasToBlob(workingCanvas, 'image/png');
+              let currentScale = 1.0;
+              
+              while (blob.size > MAX_BYTES) {
+                currentScale -= 0.12;
+                if (currentScale < 0.15) break; // 安全防线，不能无限缩小
+      
+                const sw = Math.max(200, Math.floor(finalCanvas.width * currentScale));
+                const sh = Math.max(200, Math.floor(finalCanvas.height * currentScale));
+                const next = document.createElement('canvas');
+                next.width = sw; next.height = sh;
+                const nctx = next.getContext('2d');
+                nctx.imageSmoothingQuality = 'high';
+                nctx.drawImage(finalCanvas, 0, 0, sw, sh);
+                
+                workingCanvas = next;
+                blob = await canvasToBlob(workingCanvas, 'image/png');
+                if (sw <= 200) break;
+              }
+            }
+      
+            if (blob.size > MAX_BYTES) {
+              throw new Error('为了导出质量清晰度，缩放图片后仍无法控制在 500KB 以内，请缩减裁切范围。');
+            }
+            return blob;
+          }
+      
+          function downloadBlob(blob, filename) {
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            window.setTimeout(() => URL.revokeObjectURL(url), 8000);
+          }
+      
+          function clipboardImageSupport() {
+            if (!window.isSecureContext) return { ok: false, reason: '需要在本地或安全域(https)中运行，且不能直接在 file:// 协议中运行复制' };
+            if (!navigator.clipboard || !navigator.clipboard.write) return { ok: false, reason: '浏览器未开放剪贴板写入接口' };
+            if (!window.ClipboardItem) return { ok: false, reason: '浏览器不支持 ClipboardItem' };
+            return { ok: true, reason: '' };
+          }
+      
+          async function tryWriteClipboardImage(blob) {
+            if (navigator.permissions && navigator.permissions.query) {
+              try {
+                const permission = await navigator.permissions.query({ name: 'clipboard-write' });
+                if (permission && permission.state === 'denied') {
+                  throw new Error('剪贴板写入权限被拒绝');
+                }
+              } catch (error) {}
+            }
+            await navigator.clipboard.write([new ClipboardItem({ [blob.type]: blob })]);
+          }
+      
+          function processImage(editor) {
+            if (!editor.state.loaded) return null;
+            const img = editor.state.img;
+            const angle = (editor.state.angle || 0) * Math.PI/180;
+            const crop = editor.state.crop || { x:0, y:0, w: img.naturalWidth, h: img.naturalHeight };
+      
+            const cut = document.createElement('canvas');
+            cut.width = Math.max(1, Math.round(crop.w));
+            cut.height = Math.max(1, Math.round(crop.h));
+            const cctx = cut.getContext('2d');
+            cctx.imageSmoothingQuality = 'high';
+            cctx.drawImage(img, -crop.x, -crop.y);
+      
+            if (Math.abs(angle) > 1e-3) {
+              const w = cut.width, h = cut.height;
+              const cos = Math.abs(Math.cos(angle)), sin = Math.abs(Math.sin(angle));
+              const rw = Math.max(1, Math.floor(w*cos + h*sin));
+              const rh = Math.max(1, Math.floor(w*sin + h*cos));
+              const rot = document.createElement('canvas');
+              rot.width = rw; rot.height = rh;
+              const rctx = rot.getContext('2d');
+              rctx.imageSmoothingQuality = 'high';
+              rctx.translate(rw/2, rh/2);
+              rctx.rotate(angle);
+              rctx.drawImage(cut, -w/2, -h/2);
+              return rot;
+            }
+            return cut;
+          }
+      
+          function composeA4AndEstimate() {
+            const items = [];
+            const p1 = ed1.state.loaded ? processImage(ed1) : null;
+            const p2 = ed2.state.loaded ? processImage(ed2) : null;
+            if (p1) items.push(p1);
+            if (p2) items.push(p2);
+      
+            if (items.length === 0) {
+              finalCanvas.width = 600; finalCanvas.height = 400;
+              fctx.fillStyle = '#ffffff';
+              fctx.fillRect(0,0,finalCanvas.width, finalCanvas.height);
+              setExportButtonsEnabled(false);
+              setStatus('请上传图片后预览拼接效果。');
+              sizeLine.textContent = '当前估算大小：--';
+              syncRightHeight();
+              return null;
+            }
+      
+            const marginLR = MARGIN_LR;
+            const marginTB = MARGIN_TB;
+            const gapVB = GAP_VB;
+      
+            const refMax = p1 ? Math.max(p1.width, p1.height) : Math.max(items[0].width, items[0].height);
+            const scaled = items.map(it => {
+              const s = refMax / Math.max(it.width, it.height);
+              return {
+                w: Math.max(1, Math.round(it.width * s)),
+                h: Math.max(1, Math.round(it.height * s)),
+                s,
+                src: it
+              };
+            });
+      
+            const width = Math.max(...scaled.map(it => it.w)) + marginLR*2;
+            let height = marginTB * 2;
+            for (let i=0;i<scaled.length;i++) height += scaled[i].h;
+            height += gapVB * Math.max(0, scaled.length - 1);
+      
+            finalCanvas.width = Math.max(1, Math.floor(width));
+            finalCanvas.height = Math.max(1, Math.floor(height));
+            fctx.fillStyle = '#ffffff';
+            fctx.fillRect(0,0,finalCanvas.width, finalCanvas.height);
+      
+            let y = marginTB;
+            for (let i=0;i<scaled.length;i++) {
+              const it = scaled[i];
+              const x = Math.floor((finalCanvas.width - it.w)/2);
+              fctx.drawImage(it.src, x, y, it.w, it.h);
+              y += it.h + (i < scaled.length-1 ? gapVB : 0);
+            }
+      
+            const previewUrl = finalCanvas.toDataURL('image/jpeg', 0.9);
+            const bytes = dataUrlSizeBytes(previewUrl);
+            sizeLine.textContent = `当前估算大小（q=0.9）：${(bytes/1024).toFixed(1)}KB`;
+            setExportButtonsEnabled(true);
+            setStatus(`预览已更新（已加载${items.length}张），可下载或复制导出图。`);
+            syncRightHeight();
+            return { previewUrl, bytes };
+          }
+      
+          function updateFinal(){ composeA4AndEstimate(); }
+      
+          downloadBtn.addEventListener('click', async ()=>{
+            const idleText = '下载 JPG（≤350KB）';
+            setBusyState(downloadBtn, true, '下载中...', idleText);
+            copyBtn.disabled = true;
+            try {
+              const { blob } = await exportJpegUnderLimit();
+              const name = (filenameInput.value || '拼接图').replace(/[\\/:*?"<>|]/g,'').trim() || '拼接图';
+              downloadBlob(blob, name + '.jpg');
+              setStatus(`已下载 JPG（${(blob.size / 1024).toFixed(1)}KB）。`, 'success');
+            } catch (error) {
+              alert(error.message || '导出失败');
+              setStatus(error.message || '导出失败。', 'error');
+            } finally {
+              setBusyState(downloadBtn, false, '', idleText);
+              setExportButtonsEnabled(ed1.state.loaded || ed2.state.loaded);
+            }
+          });
+      
+          // ====== 🔥【修改核心逻辑】复制按钮逻辑集成 500KB 大小验证 ======
+          copyBtn.addEventListener('click', async ()=>{
+            const idleText = '复制图片';
+            setBusyState(copyBtn, true, '复制中...', idleText);
+            downloadBtn.disabled = true;
+            try {
+              const support = clipboardImageSupport();
+              if (!support.ok) {
+                // 本地无安全上下文环境时（如 file://）降级为直接下载
+                const { blob } = await exportJpegUnderLimit();
+                const name = (filenameInput.value || '拼接图').replace(/[\\/:*?"<>|]/g,'').trim() || '拼接图';
+                downloadBlob(blob, name + '.jpg');
+                setStatus(`环境受限(必须在localhost/https下)无法复制，已自动触发500KB内的图片下载。`, 'error');
+                return;
+              }
+      
+              // 检查当前浏览器是否极其罕见地支持写入 image/jpeg
+              const supportsJpeg = typeof window.ClipboardItem.supports === 'function'
+                ? window.ClipboardItem.supports('image/jpeg')
+                : false;
+      
+              let finalBlob;
+              if (supportsJpeg) {
+                try {
+                  // 支持直接复制 JPEG 时的压缩逻辑
+                  finalBlob = await compressForClipboard('image/jpeg');
+                  await tryWriteClipboardImage(finalBlob);
+                  setStatus(`已复制 350KB 以内的 JPG 到剪贴板（体积: ${(finalBlob.size / 1024).toFixed(1)}KB）。`, 'success');
+                  return;
+                } catch (error) {
+                  console.warn("JPEG 剪贴板写入失败，降级回传统 PNG...");
+                }
+              }
+      
+              // 绝大多数标准浏览器（如 Chrome/Edge 等）运行到这一步：执行 PNG 动态缩放压限
+              finalBlob = await compressForClipboard('image/png');
+              await tryWriteClipboardImage(finalBlob);
+              setStatus(`已复制 350KB 以内的 PNG 到剪贴板（由于系统限制已自动转为PNG，体积: ${(finalBlob.size / 1024).toFixed(1)}KB）。`, 'success');
+      
+            } catch (error) {
+              alert(error.message || '复制失败');
+              setStatus(error.message || '复制失败。', 'error');
+            } finally {
+              setBusyState(copyBtn, false, '', idleText);
+              setExportButtonsEnabled(ed1.state.loaded || ed2.state.loaded);
+            }
+          });
+      
+          updateFinal();
+          const pageDragOverlay = document.getElementById('pageDragOverlay');
+          let pageDragCount = 0;
+          function showPageOverlay(){ if (pageDragOverlay) pageDragOverlay.classList.remove('hidden'); }
+          function hidePageOverlay(){ if (pageDragOverlay) pageDragOverlay.classList.add('hidden'); }
+      
+          window.addEventListener('dragenter', (e)=>{
+            pageDragCount++;
+            showPageOverlay();
+            e.preventDefault();
+          }, false);
+          window.addEventListener('dragover', (e)=>{
+            showPageOverlay();
+            if (e.dataTransfer) e.dataTransfer.dropEffect = 'copy';
+            e.preventDefault();
+          }, false);
+          window.addEventListener('dragleave', (e)=>{
+            pageDragCount = Math.max(0, pageDragCount - 1);
+            if (pageDragCount === 0) hidePageOverlay();
+            e.preventDefault();
+          }, false);
+          window.addEventListener('drop', (e)=>{
+            hidePageOverlay();
+            pageDragCount = 0;
+            e.preventDefault(); 
+          }, false);
+          window.addEventListener('dragend', ()=>{ hidePageOverlay(); pageDragCount = 0; }, false);
+        </script>
+      </body>
+      </html>

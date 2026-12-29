@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+      <html lang="zh-CN">
+        <head>
+          <meta charset="utf-8" />
+          <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
+          <title>手写签名保存为透明PNG</title>
+          <style>
+            :root {
+              --bg: #08101d;
+              --bg-deep: #050912;
+              --card: rgba(13, 20, 34, 0.86);
+              --card-strong: rgba(17, 26, 43, 0.96);
+              --panel-soft: rgba(255, 255, 255, 0.04);
+              --text: #edf4ff;
+              --muted: #a5b6d3;
+              --accent: #7dd3fc;
+              --accent-strong: #a78bfa;
+              --primary: #75c7ff;
+              --primary-deep: #8b7cff;
+              --border: rgba(231, 238, 252, 0.12);
+              --border-strong: rgba(231, 238, 252, 0.2);
+              --shadow: 0 24px 80px rgba(2, 8, 23, 0.46);
+              --soft-shadow: 0 12px 30px rgba(8, 15, 28, 0.24);
+              --input-bg: rgba(6, 10, 19, 0.42);
+            }
+            * { box-sizing: border-box; }
+            html, body { min-height: 100%; }
+            body {
+              margin: 0;
+              font-family: "Microsoft YaHei", "PingFang SC", "Segoe UI", sans-serif;
+              color: var(--text);
+              background:
+                radial-gradient(1200px 800px at 12% 0%, rgba(125, 211, 252, 0.22), transparent 56%),
+                radial-gradient(1000px 760px at 85% 10%, rgba(167, 139, 250, 0.18), transparent 55%),
+                radial-gradient(980px 620px at 50% 110%, rgba(251, 113, 133, 0.11), transparent 58%),
+                linear-gradient(180deg, var(--bg-deep), var(--bg) 60%, #04070d);
+              text-wrap: pretty;
+            }
+            .container {
+              max-width: 1480px;
+              margin: 0 auto;
+              padding: 24px 20px 28px;
+            }
+            .hero {
+              display: flex;
+              align-items: end;
+              justify-content: space-between;
+              gap: 16px;
+              flex-wrap: wrap;
+              margin-bottom: 18px;
+            }
+            h1 {
+              margin: 0;
+              font-size: clamp(28px, 3vw, 36px);
+              line-height: 1.08;
+              letter-spacing: 0.02em;
+            }
+            .hero p {
+              margin: 8px 0 0;
+              color: var(--muted);
+              font-size: 13px;
+              max-width: 780px;
+            }
+            .header-badge {
+              padding: 9px 14px;
+              border-radius: 999px;
+              border: 1px solid var(--border);
+              background: rgba(7, 13, 24, 0.55);
+              box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+              color: var(--muted);
+              font-size: 12px;
+              white-space: nowrap;
+            }
+            .card {
+              position: relative;
+              overflow: hidden;
+              background:
+                linear-gradient(180deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.02)),
+                linear-gradient(180deg, rgba(15, 22, 35, 0.92), rgba(8, 12, 21, 0.92));
+              border: 1px solid var(--border);
+              border-radius: 22px;
+              box-shadow: var(--shadow);
+              backdrop-filter: blur(18px);
+            }
+            .card::before {
+              content: "";
+              position: absolute;
+              inset: 0 0 auto;
+              height: 1px;
+              background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.16), transparent);
+              pointer-events: none;
+            }
+            .card .content {
+              padding: 18px;
+            }
+            .toolbar {
+              margin-bottom: 16px;
+            }
+            .controls {
+              display: flex;
+              gap: 10px;
+              flex-wrap: wrap;
+              align-items: center;
+              padding: 14px;
+              border-radius: 18px;
+              border: 1px solid rgba(231, 238, 252, 0.08);
+              background: linear-gradient(180deg, rgba(255,255,255,.03), rgba(255,255,255,.015));
+            }
+            .controls > * { font-size: 14px; }
+            .controls label {
+              display: inline-flex;
+              align-items: center;
+              gap: 8px;
+              padding: 10px 12px;
+              border-radius: 14px;
+              border: 1px solid rgba(231, 238, 252, 0.08);
+              background: rgba(6, 10, 18, 0.35);
+              color: var(--muted);
+            }
+            input[type="number"],
+            input[type="range"],
+            input[type="color"] {
+              accent-color: var(--accent);
+            }
+            input[type="number"] {
+              width: 72px !important;
+              padding: 8px 10px;
+              border: 1px solid var(--border);
+              border-radius: 10px;
+              background: var(--input-bg);
+              color: var(--text);
+            }
+            input[type="color"] {
+              width: 40px;
+              height: 32px;
+              padding: 2px;
+              border: 1px solid var(--border);
+              border-radius: 10px;
+              background: var(--input-bg);
+            }
+            .btn {
+              appearance: none;
+              padding: 10px 14px;
+              border: 1px solid rgba(231,238,252,.14);
+              border-radius: 12px;
+              background:
+                linear-gradient(180deg, rgba(255,255,255,.09), rgba(255,255,255,.03)),
+                radial-gradient(900px 180px at 20% 0%, rgba(125,211,252,.14), transparent 70%),
+                radial-gradient(900px 180px at 80% 0%, rgba(167,139,250,.12), transparent 70%);
+              color: var(--text);
+              cursor: pointer;
+              font-size: 14px;
+              font-weight: 600;
+              transition: all .18s ease;
+              box-shadow: 0 12px 24px rgba(6, 12, 23, 0.2);
+            }
+            .btn:hover {
+              border-color: rgba(231,238,252,.24);
+              box-shadow: 0 18px 28px rgba(6,12,23,0.24);
+              transform: translateY(-1px);
+              filter: brightness(1.03);
+            }
+            .btn:active {
+              transform: translateY(0);
+              box-shadow: 0 10px 18px rgba(6,12,23,0.18);
+              filter: brightness(.98);
+            }
+            .canvas-wrap {
+              border: 1px solid var(--border);
+              border-radius: 18px;
+              background: #ffffff;
+              overflow: hidden;
+              box-shadow: inset 0 1px 0 rgba(255,255,255,.05), var(--soft-shadow);
+            }
+            canvas {
+              display: block;
+              width: 100%;
+              height: 60vh; /* 自适应高度 */
+              touch-action: none; /* 禁止手势滚动，便于触控绘制 */
+              background: transparent; /* 透明背景 */
+            }
+            .tips {
+              margin-top: 16px;
+              padding: 14px 16px;
+              border-radius: 16px;
+              border: 1px solid rgba(231, 238, 252, 0.08);
+              background: linear-gradient(180deg, rgba(255,255,255,.03), rgba(255,255,255,.015));
+              font-size: 12px;
+              color: var(--muted);
+            }
+            @media (max-width: 768px) {
+              .container {
+                padding: 18px 14px 22px;
+              }
+              .controls {
+                gap: 8px;
+                padding: 12px;
+              }
+              .controls label {
+                width: 100%;
+                justify-content: space-between;
+              }
+              canvas {
+                height: 54vh;
+              }
+            }
+          </style>
+        </head>
+        <body>
+          <div class="container">
+            <div class="hero">
+              <div>
+                <h1>手写签名 PNG</h1>
+                <p>深色工作台风格与图片拼接工具统一，签名画布本身仍保持透明底，方便复制、分享与导出透明 PNG。</p>
+              </div>
+              <div class="header-badge">工作流：书写 → 复制/分享 → 保存 PNG</div>
+            </div>
+      
+            <div class="card toolbar">
+              <div class="content">
+                <div class="controls">
+                  <label>颜色 <input type="color" id="color" value="#000000" /></label>
+                  <label>粗细 <input type="range" id="size" min="1" max="20" value="4" /></label>
+                  <label>导出倍率 <input type="number" id="exportScale" min="1" max="6" step="1" value="2" /></label>
+                  <button class="btn" id="clearBtn">清空</button>
+                  <button class="btn" id="undoBtn">撤销</button>
+                  <button class="btn" id="copyBtn">复制（电脑端）</button>
+                  <button class="btn" id="shareBtn">分享（手机端）</button>
+                  <button class="btn" id="saveFullBtn">保存 PNG（原画布）</button>
+                  <button class="btn" id="saveTrimBtn">保存 PNG（裁剪到笔迹）</button>
+                </div>
+              </div>
+            </div>
+      
+            <div class="card">
+              <div class="content">
+                <div class="canvas-wrap">
+                  <canvas id="sigCanvas"></canvas>
+                </div>
+      
+                <div class="tips">
+                  - 鼠标或触控可直接在画布书写。<br />
+                  - 画布背景保持透明，导出 PNG 仅包含您写下的笔迹。<br />
+                  - 裁剪保存会自动去除四周多余的透明空白。<br />
+                  - 支持 Ctrl+Z 撤销上一步操作。<br />
+                  - 手机端复制图片请点击分享按钮。
+                </div>
+              </div>
+            </div>
+          </div>
+      
+          <script>
+            const canvas = document.getElementById('sigCanvas');
+            const ctx = canvas.getContext('2d', { alpha: true });
+            const colorEl = document.getElementById('color');
+            const sizeEl = document.getElementById('size');
+            const exportScaleEl = document.getElementById('exportScale');
+            const clearBtn = document.getElementById('clearBtn');
+            const undoBtn = document.getElementById('undoBtn');
+            const saveFullBtn = document.getElementById('saveFullBtn');
+            const saveTrimBtn = document.getElementById('saveTrimBtn');
+            const copyBtn = document.getElementById('copyBtn');
+            const shareBtn = document.getElementById('shareBtn');
+      
+            let drawing = false;
+            const strokes = []; // 每次落笔为一个笔划
+            let currentStroke = null; // 正在书写的笔划
+      
+            function resizeCanvas() {
+              const ratio = window.devicePixelRatio || 1;
+              const rect = canvas.getBoundingClientRect();
+              // 将逻辑像素提升到设备像素，保证清晰
+              canvas.width = Math.max(1, Math.floor(rect.width * ratio));
+              canvas.height = Math.max(1, Math.floor(rect.height * ratio));
+              ctx.setTransform(1, 0, 0, 1, 0, 0); // 重置任何缩放
+              ctx.scale(ratio, ratio); // 用CSS像素绘制（事件坐标基于CSS像素）
+              // 绘图风格
+              ctx.lineCap = 'round';
+              ctx.lineJoin = 'round';
+              redrawAll(); // 尺寸变化时重绘历史笔划
+            }
+      
+            // 初始与窗口变化时调整
+            const ro = new ResizeObserver(() => resizeCanvas());
+            ro.observe(canvas);
+            resizeCanvas();
+      
+            function getCanvasPoint(e) {
+              const rect = canvas.getBoundingClientRect();
+              const x = e.clientX - rect.left;
+              const y = e.clientY - rect.top;
+              return { x, y };
+            }
+      
+            function beginStroke(e) {
+              e.preventDefault();
+              const { x, y } = getCanvasPoint(e);
+              drawing = true;
+              currentStroke = {
+                color: colorEl.value,
+                size: Number(sizeEl.value),
+                points: [{ x, y }],
+              };
+              redrawAll();
+            }
+      
+            function moveStroke(e) {
+              if (!drawing) return;
+              e.preventDefault();
+              const { x, y } = getCanvasPoint(e);
+              currentStroke.points.push({ x, y });
+              redrawAll();
+            }
+      
+            function endStroke(e) {
+              if (!drawing) return;
+              e.preventDefault();
+              drawing = false;
+              if (currentStroke && currentStroke.points.length > 0) {
+                strokes.push(currentStroke);
+              }
+              currentStroke = null;
+              redrawAll();
+            }
+      
+            // 统一采用 Pointer 事件，兼容鼠标与触控
+            canvas.addEventListener('pointerdown', beginStroke);
+            canvas.addEventListener('pointermove', moveStroke);
+            canvas.addEventListener('pointerup', endStroke);
+            canvas.addEventListener('pointercancel', endStroke);
+            canvas.addEventListener('pointerleave', endStroke);
+      
+            // 防止触控滚动干扰
+            canvas.addEventListener('touchmove', (e) => e.preventDefault(), { passive: false });
+      
+            clearBtn.addEventListener('click', () => {
+              // 清空保持透明底，不填充背景
+              strokes.length = 0;
+              currentStroke = null;
+              const rect = canvas.getBoundingClientRect();
+              ctx.clearRect(0, 0, rect.width, rect.height);
+            });
+      
+            undoBtn.addEventListener('click', () => {
+              if (strokes.length > 0) {
+                strokes.pop();
+                redrawAll();
+              }
+            });
+      
+            function isEditableElement(el) {
+              if (!el) return false;
+              const tag = el.tagName;
+              return el.isContentEditable || tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
+            }
+      
+            window.addEventListener('keydown', (e) => {
+              if (isEditableElement(document.activeElement)) return;
+              if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === 'z') {
+                e.preventDefault();
+                if (strokes.length > 0) {
+                  strokes.pop();
+                  redrawAll();
+                }
+              }
+            });
+      
+            function downloadDataURL(dataURL, filename) {
+              const a = document.createElement('a');
+              a.href = dataURL;
+              a.download = filename;
+              document.body.appendChild(a);
+              a.click();
+              document.body.removeChild(a);
+            }
+      
+            async function copyCanvasPNG(offCanvas) {
+              return new Promise((resolve, reject) => {
+                if (!offCanvas.toBlob) {
+                  // 回退为复制dataURL文本（有些程序不支持直接粘贴为图片）
+                  const dataURL = offCanvas.toDataURL('image/png');
+                  if (navigator.clipboard && navigator.clipboard.writeText) {
+                    navigator.clipboard.writeText(dataURL).then(() => resolve('text')).catch(reject);
+                  } else {
+                    reject(new Error('Clipboard API 不可用'));
+                  }
+                  return;
+                }
+                offCanvas.toBlob(async (blob) => {
+                  if (!blob) {
+                    reject(new Error('生成PNG失败'));
+                    return;
+                  }
+                  try {
+                    if (navigator.clipboard && window.ClipboardItem) {
+                      const item = new ClipboardItem({ 'image/png': blob });
+                      await navigator.clipboard.write([item]);
+                      resolve('image');
+                    } else if (navigator.clipboard && navigator.clipboard.writeText) {
+                      // 回退为文本
+                      const dataURL = offCanvas.toDataURL('image/png');
+                      await navigator.clipboard.writeText(dataURL);
+                      resolve('text');
+                    } else {
+                      reject(new Error('Clipboard API 不支持图像复制'));
+                    }
+                  } catch (err) {
+                    reject(err);
+                  }
+                }, 'image/png');
+              });
+            }
+      
+            function canvasToBlob(offCanvas) {
+              return new Promise((resolve, reject) => {
+                if (!offCanvas.toBlob) {
+                  try {
+                    const dataURL = offCanvas.toDataURL('image/png');
+                    const bin = atob(dataURL.split(',')[1]);
+                    const len = bin.length;
+                    const arr = new Uint8Array(len);
+                    for (let i = 0; i < len; i++) arr[i] = bin.charCodeAt(i);
+                    resolve(new Blob([arr], { type: 'image/png' }));
+                  } catch (err) {
+                    reject(err);
+                  }
+                  return;
+                }
+                offCanvas.toBlob((blob) => {
+                  if (!blob) {
+                    reject(new Error('生成PNG失败'));
+                    return;
+                  }
+                  resolve(blob);
+                }, 'image/png');
+              });
+            }
+      
+            function downloadCanvasPNG(offCanvas, filename) {
+              if (offCanvas.toBlob) {
+                offCanvas.toBlob((blob) => {
+                  if (!blob) {
+                    const dataURL = offCanvas.toDataURL('image/png');
+                    downloadDataURL(dataURL, filename);
+                    return;
+                  }
+                  const url = URL.createObjectURL(blob);
+                  const a = document.createElement('a');
+                  a.href = url;
+                  a.download = filename;
+                  document.body.appendChild(a);
+                  a.click();
+                  document.body.removeChild(a);
+                  URL.revokeObjectURL(url);
+                }, 'image/png');
+              } else {
+                const dataURL = offCanvas.toDataURL('image/png');
+                downloadDataURL(dataURL, filename);
+              }
+            }
+      
+            function computeStrokeBounds() {
+              if (strokes.length === 0) return null;
+              let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+              let maxSize = 1;
+              for (const s of strokes) {
+                if (s.size > maxSize) maxSize = s.size;
+                for (const p of s.points) {
+                  if (p.x < minX) minX = p.x;
+                  if (p.x > maxX) maxX = p.x;
+                  if (p.y < minY) minY = p.y;
+                  if (p.y > maxY) maxY = p.y;
+                }
+              }
+              if (!isFinite(minX)) return null;
+              const pad = Math.ceil(maxSize / 2);
+              return {
+                left: Math.max(0, minX - pad),
+                top: Math.max(0, minY - pad),
+                right: maxX + pad,
+                bottom: maxY + pad,
+              };
+            }
+      
+            function drawStrokePath(targetCtx, stroke) {
+              const pts = stroke.points;
+              if (pts.length === 0) return;
+              targetCtx.beginPath();
+              targetCtx.moveTo(pts[0].x, pts[0].y);
+              if (pts.length === 1) {
+                targetCtx.lineTo(pts[0].x + 0.01, pts[0].y + 0.01); // 单点也显示为小点
+              } else {
+                for (let i = 1; i < pts.length; i++) {
+                  const p0 = pts[i - 1];
+                  const p1 = pts[i];
+                  const mx = (p0.x + p1.x) / 2;
+                  const my = (p0.y + p1.y) / 2;
+                  targetCtx.quadraticCurveTo(p0.x, p0.y, mx, my);
+                }
+                const last = pts[pts.length - 1];
+                targetCtx.lineTo(last.x, last.y);
+              }
+              targetCtx.stroke();
+            }
+      
+            function renderStrokes(targetCtx, scale = 1, translateX = 0, translateY = 0, absolute = false) {
+              targetCtx.save();
+              if (absolute) {
+                // 绝对变换：用于离屏导出，避免受到现有设备像素缩放影响
+                targetCtx.setTransform(scale, 0, 0, scale, translateX, translateY);
+              } else {
+                // 相对变换：保留现有设备像素缩放，仅做局部变换
+                targetCtx.translate(translateX, translateY);
+                targetCtx.scale(scale, scale);
+              }
+              targetCtx.lineCap = 'round';
+              targetCtx.lineJoin = 'round';
+              for (const s of strokes) {
+                targetCtx.strokeStyle = s.color;
+                targetCtx.lineWidth = s.size;
+                drawStrokePath(targetCtx, s);
+              }
+              if (currentStroke) {
+                targetCtx.strokeStyle = currentStroke.color;
+                targetCtx.lineWidth = currentStroke.size;
+                drawStrokePath(targetCtx, currentStroke);
+              }
+              targetCtx.restore();
+            }
+      
+            function redrawAll() {
+              const rect = canvas.getBoundingClientRect();
+              ctx.clearRect(0, 0, rect.width, rect.height);
+              // 保持现有的设备像素缩放，只做相对重绘
+              renderStrokes(ctx, 1, 0, 0, false);
+            }
+      
+            function saveFullPNG() {
+              const rect = canvas.getBoundingClientRect();
+              const scale = Math.max(1, Number(exportScaleEl.value) || 1);
+              const off = document.createElement('canvas');
+              off.width = Math.max(1, Math.floor(rect.width * scale));
+              off.height = Math.max(1, Math.floor(rect.height * scale));
+              const offCtx = off.getContext('2d', { alpha: true });
+              // 离屏导出使用绝对变换，确保清晰导出
+              renderStrokes(offCtx, scale, 0, 0, true);
+              const stamp = new Date().toISOString().replace(/[:.]/g, '-');
+              downloadCanvasPNG(off, `signature-${stamp}.png`);
+            }
+      
+            function saveTrimmedPNG() {
+              if (strokes.length === 0 && !currentStroke) {
+                alert('画布为空，请先签名再保存。');
+                return;
+              }
+              const bounds = computeStrokeBounds();
+              if (!bounds) {
+                alert('未检测到笔迹，请重试。');
+                return;
+              }
+              const scale = Math.max(1, Number(exportScaleEl.value) || 1);
+              const w = Math.max(1, Math.floor((bounds.right - bounds.left) * scale));
+              const h = Math.max(1, Math.floor((bounds.bottom - bounds.top) * scale));
+              const off = document.createElement('canvas');
+              off.width = w;
+              off.height = h;
+              const offCtx = off.getContext('2d', { alpha: true });
+              // 以几何边界裁剪并重绘到离屏画布（透明背景），实现高分辨率导出
+              // 离屏裁剪导出使用绝对变换
+              renderStrokes(offCtx, scale, -Math.floor(bounds.left * scale), -Math.floor(bounds.top * scale), true);
+              const stamp = new Date().toISOString().replace(/[:.]/g, '-');
+              downloadCanvasPNG(off, `signature-trimmed-${stamp}.png`);
+            }
+      
+            async function copyTrimmedToClipboard() {
+              if (strokes.length === 0 && !currentStroke) {
+                alert('画布为空，请先签名再复制。');
+                return;
+              }
+              const bounds = computeStrokeBounds();
+              if (!bounds) {
+                alert('未检测到笔迹，请重试。');
+                return;
+              }
+              const scale = Math.max(1, Number(exportScaleEl.value) || 1);
+              const w = Math.max(1, Math.floor((bounds.right - bounds.left) * scale));
+              const h = Math.max(1, Math.floor((bounds.bottom - bounds.top) * scale));
+              const off = document.createElement('canvas');
+              off.width = w;
+              off.height = h;
+              const offCtx = off.getContext('2d', { alpha: true });
+              renderStrokes(offCtx, scale, -Math.floor(bounds.left * scale), -Math.floor(bounds.top * scale), true);
+              try {
+                const type = await copyCanvasPNG(off);
+                if (type === 'image') {
+                  alert('已复制PNG到剪贴板，可以到其他程序直接粘贴。');
+                } else {
+                  alert('已复制PNG的dataURL文本到剪贴板。若无法直接粘贴为图片，请使用保存PNG按钮或在系统浏览器中操作。');
+                }
+              } catch (err) {
+                console.error(err);
+                const dataURL = off.toDataURL('image/png');
+                const w = window.open(dataURL, '_blank');
+                if (w) {
+                  alert('剪贴板写入图片失败。已在新标签打开图片，可长按/右键复制。');
+                } else {
+                  alert('剪贴板写入图片失败，且无法打开新标签。请尝试使用保存PNG按钮。');
+                }
+              }
+            }
+      
+            async function shareTrimmedPNG() {
+              if (strokes.length === 0 && !currentStroke) {
+                alert('画布为空，请先签名再分享。');
+                return;
+              }
+              const bounds = computeStrokeBounds();
+              if (!bounds) {
+                alert('未检测到笔迹，请重试。');
+                return;
+              }
+              const scale = Math.max(1, Number(exportScaleEl.value) || 1);
+              const w = Math.max(1, Math.floor((bounds.right - bounds.left) * scale));
+              const h = Math.max(1, Math.floor((bounds.bottom - bounds.top) * scale));
+              const off = document.createElement('canvas');
+              off.width = w;
+              off.height = h;
+              const offCtx = off.getContext('2d', { alpha: true });
+              renderStrokes(offCtx, scale, -Math.floor(bounds.left * scale), -Math.floor(bounds.top * scale), true);
+              try {
+                const blob = await canvasToBlob(off);
+                const file = new File([blob], 'signature.png', { type: 'image/png' });
+                if (navigator.canShare && navigator.canShare({ files: [file] })) {
+                  await navigator.share({ files: [file], title: '签名PNG', text: '签名PNG' });
+                } else if (navigator.share) {
+                  // 某些浏览器不支持文件分享，但可分享链接：打开预览再分享
+                  const dataURL = off.toDataURL('image/png');
+                  await navigator.share({ title: '签名PNG', text: '签名PNG', url: dataURL });
+                } else {
+                  const dataURL = off.toDataURL('image/png');
+                  const w = window.open(dataURL, '_blank');
+                  if (w) {
+                    alert('当前浏览器不支持分享文件，已打开图片预览，可手动长按保存或复制。');
+                  } else {
+                    alert('分享不可用，且无法打开新标签。请尝试使用保存PNG或复制功能。');
+                  }
+                }
+              } catch (err) {
+                console.error(err);
+                alert('分享失败：' + (err && err.message ? err.message : '未知错误'));
+              }
+            }
+      
+            saveFullBtn.addEventListener('click', saveFullPNG);
+            saveTrimBtn.addEventListener('click', saveTrimmedPNG);
+            copyBtn.addEventListener('click', copyTrimmedToClipboard);
+            shareBtn.addEventListener('click', shareTrimmedPNG);
+          </script>
+        </body>
+        </html>
